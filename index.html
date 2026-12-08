@@ -52,7 +52,7 @@ h2{font:400 34px/1.05 "Instrument Serif",serif;letter-spacing:-.01em;margin:0 0 
 .back{transform:rotateY(180deg);display:grid;grid-template-columns:50% 50%;padding:3.4cqw 4cqw}
 .lft{position:relative;display:flex;flex-direction:column;padding-right:2.4cqw;border-right:.25cqw solid #2c1a1f2e}
 .lft .ps{font:italic 3.2cqw/1.1 "Instrument Serif",serif;color:#6d5357}
-.lft .ps b{display:block;font:normal 4.6cqw/1 "Instrument Serif",serif;color:#2c1a1f;letter-spacing:.06em;margin-bottom:1cqw}
+.lft .ps b{display:block;font:normal 4.6cqw/1 "Instrument Serif",serif;color:#2c1a1f;letter-spacing:.06em}
 .lft svg,.lft img{display:block;flex:1;min-height:0;width:100%;height:100%;object-fit:contain;margin-top:1.4cqw}
 .sw .ic img{display:block;width:100%;height:30px;object-fit:contain}
 .rgt{position:relative;padding-left:3.6cqw;display:flex;flex-direction:column}
@@ -213,7 +213,7 @@ function card(d,flipped){
   const p=byId(PATS,d.pat),tc=byId(TCS,d.tc);
   return `<div class="pc${flipped?' flip':''}" tabindex="0" role="button" aria-label="Postcard, press to flip"><div class="inner">
   <div class="face front"><div class="art" style="background:${p.bg} ${svgUrl(p.svg)};background-size:${p.size}"><p class="ttl" style="color:${tc.c};text-shadow:0 0 .8cqw ${p.bg},0 0 1.6cqw ${p.bg},0 0 2.4cqw ${p.bg}">${esc(d.title)}</p></div></div>
-  <div class="face back"><div class="lft"><div class="ps"><b>POST CARD</b>Wish you were here</div>${art(byId(FLOWERS,d.flower))}</div>
+  <div class="face back"><div class="lft"><div class="ps"><b>POST CARD</b></div>${art(byId(FLOWERS,d.flower))}</div>
   <div class="rgt"><div class="stamp">${byId(STAMPS,d.stamp).svg}</div><div class="pm">${fmtDate(d.date||today())}</div>
   <p class="dear hand">${d.to?'Dear '+esc(d.to)+',':'&nbsp;'}</p><p class="msg hand">${esc(d.msg)}</p><p class="sig hand">${d.from?'love, '+esc(d.from):'&nbsp;'}</p></div></div>
   </div></div>`;
