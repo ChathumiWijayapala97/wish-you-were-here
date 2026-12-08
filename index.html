@@ -49,19 +49,19 @@ h2{font:400 34px/1.05 "Instrument Serif",serif;letter-spacing:-.01em;margin:0 0 
 .front{padding:2.6cqw}
 .art{width:100%;height:100%;display:grid;place-items:center;padding:6cqw;border-radius:1px}
 .ttl{font:italic 400 10cqw/1 "Instrument Serif",serif;text-align:center;letter-spacing:-.01em;text-wrap:balance;margin:0}
-.back{transform:rotateY(180deg);display:grid;grid-template-columns:50% 50%;padding:3.4cqw 4cqw}
-.lft{position:relative;display:flex;flex-direction:column;padding-right:2.4cqw;border-right:.25cqw solid #2c1a1f2e}
+.back{transform:rotateY(180deg);display:grid;grid-template-columns:50% 50%;grid-template-rows:minmax(0,1fr);padding:3.4cqw 4cqw}
+.lft{position:relative;display:flex;flex-direction:column;margin:-3.4cqw 0 -3.4cqw -4cqw;padding:3.4cqw 2.4cqw 3.4cqw 4cqw;border-right:.25cqw solid var(--ac,#2c1a1f2e);background:var(--tile,none) 0 0/24cqw 24cqw}
 .lft .ps{font:italic 3.2cqw/1.1 "Instrument Serif",serif;color:#6d5357}
 .lft .ps b{display:block;font:normal 4.6cqw/1 "Instrument Serif",serif;color:#2c1a1f;letter-spacing:.06em}
 .lft svg,.lft img{display:block;flex:1;min-height:0;width:100%;height:100%;object-fit:contain;margin-top:1.4cqw}
 .sw .ic img{display:block;width:100%;height:30px;object-fit:contain}
-.rgt{position:relative;padding-left:3.6cqw;display:flex;flex-direction:column}
-.stamp{position:absolute;right:0;top:0;width:12.5cqw;padding:.9cqw;background:radial-gradient(circle,transparent .55cqw,#fff .62cqw) -.6cqw -.6cqw/1.6cqw 1.6cqw;filter:drop-shadow(0 .2cqw .3cqw #0002);transform:rotate(3deg)}
+.rgt{min-height:0;position:relative;padding-left:3.6cqw;display:flex;flex-direction:column}
+.stamp{position:absolute;right:0;top:0;width:12.5cqw;padding:.9cqw;background:radial-gradient(circle,transparent .55cqw,var(--sp,#fff) .62cqw) -.6cqw -.6cqw/1.6cqw 1.6cqw;filter:drop-shadow(0 .2cqw .3cqw #0002);transform:rotate(3deg)}
 .stamp svg{display:block;width:100%;height:auto}
 .pm{position:absolute;right:8cqw;top:5cqw;width:15cqw;height:15cqw;border:.3cqw solid #2c1a1f66;border-radius:50%;display:grid;place-items:center;text-align:center;font:600 1.7cqw/1.15 "Instrument Sans",sans-serif;color:#2c1a1f88;transform:rotate(-12deg)}
 .hand{font-family:Caveat,cursive;color:#2b3a67}
 .dear{font-size:5cqw;line-height:1;margin:15cqw 0 1cqw}
-.msg{font-size:4.3cqw;line-height:6cqw;margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(transparent 0 5.75cqw,#2c1a1f1f 5.75cqw 6cqw);overflow:hidden}
+.msg{font-size:4.3cqw;line-height:6cqw;margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(transparent 0 5.75cqw,var(--ln,#2c1a1f1f) 5.62cqw 6cqw);overflow:hidden}
 .sig{font-size:4.6cqw;text-align:right;margin:0}
 /* editor */
 .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:start}
@@ -143,6 +143,7 @@ textarea{min-height:96px;resize:vertical}
         <div class="f"><label for="to">To <span id="toN">0/25</span></label><input type="text" id="to" maxlength="25" placeholder="Who are you thinking of?"></div>
         <div class="f"><label for="from">From <span id="fromN">0/25</span></label><input type="text" id="from" maxlength="25" placeholder="Your name"></div>
         <div class="f"><label for="msg">Message <span id="msgN">0/150</span></label><textarea id="msg" maxlength="150" placeholder="Write something from your heart"></textarea></div>
+        <div class="f"><div class="lbl">Back style</div><div class="row" id="backs"></div></div>
         <div class="f"><div class="lbl">Stamp</div><div class="row" id="stamps"></div></div>
         <div class="f"><div class="lbl">Pressed flower</div><div class="row" id="flowers"></div></div>
       </fieldset>
@@ -205,15 +206,33 @@ const FLOWERS=[
 ];
 const art=x=>x.img?`<img src="${x.img}" alt="${esc(x.n)}" decoding="async">`:x.svg;
 const byId=(list,id)=>list.find(x=>x.id===id)||list[0];
+/* ---------- back styles: soft watercolour-like repeat tiles (60x60) ---------- */
+const T=b=>`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">${b}</svg>`;
+const sprig=(x,y,r,c,s='#9db886')=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0V-9M0-4l-2.6-2.4M0-4l2.6-2.4" stroke="${s}" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse cx="-2.9" cy="-7.4" rx="1.3" ry="2" fill="${c}" transform="rotate(-25 -2.9 -7.4)"/><ellipse cx="2.9" cy="-7.4" rx="1.3" ry="2" fill="${c}" transform="rotate(25 2.9 -7.4)"/><ellipse cx="0" cy="-11" rx="1.4" ry="2.2" fill="${c}"/></g>`;
+const bloom=(x,y,r,c,k='#f2cf6b')=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(Math.sin(a*Math.PI/180)*r).toFixed(2)}" cy="${(-Math.cos(a*Math.PI/180)*r).toFixed(2)}" r="${(r*.78).toFixed(2)}" fill="${c}"/>`).join('')}<circle r="${(r*.5).toFixed(2)}" fill="${k}"/></g>`;
+const heart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 3-3-.2A1.8 1.8 0 0 1 0-2.4 1.8 1.8 0 0 1 3-.2Z" fill="${c}"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const tulipT=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0V9" stroke="#9db886" stroke-width=".9"/><path d="M0 8q-4-1-5-5 4 1 5 5Zm0 0q4-1 5-5-4 1-5 5Z" fill="#a9c391"/><path d="M-3.4-4.6q0 5 3.4 5.4 3.4-.4 3.4-5.4l-1.7 1.6L0-5.6-1.7-3Z" fill="${c}"/></g>`;
+const mimosa=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0V-9M0-5l-3-2.5M0-5l3-2.5" stroke="#9db886" stroke-width=".8" fill="none"/>${[[0,-10],[-3.4,-8],[3.4,-8],[-1.6,-11.6],[1.8,-11.4]].map(([a,b])=>dot(a,b,1.3,'#f3d36e')).join('')}</g>`;
+const BACKS=[
+ {id:'plain',n:'Plain',bg:'#fbf6ee',ac:'#2c1a1f2e',ln:'#2c1a1f1f',sp:'#ffffff',tile:''},
+ {id:'lavender',n:'Lavender',bg:'#fbf8f4',ac:'#b49ad8',ln:'#c3aee3',sp:'#e9def7',tile:T(sprig(14,20,-8,'#b99de3')+sprig(44,50,10,'#a98bd8')+dot(44,16,1.1,'#cdbdec')+dot(18,46,.9,'#cdbdec')+dot(30,32,.7,'#d9ccf2'))},
+ {id:'blossom',n:'Blossom',bg:'#fdf7f5',ac:'#e99ab2',ln:'#eeadc0',sp:'#fbe0e8',tile:T(bloom(15,16,2.6,'#f4a9bf')+heart(45,18,1.3,'#f0a3b8')+bloom(44,47,2.2,'#f6b6c8')+heart(16,46,1.1,'#f3b0c2')+dot(30,30,.9,'#f6bfce')+dot(54,32,.7,'#f6bfce'))},
+ {id:'meadow',n:'Meadow',bg:'#f7f8ee',ac:'#9cbc83',ln:'#aecb97',sp:'#e2edd6',tile:T(bloom(16,18,2.6,'#ffffff','#f0c64f').replace(/<circle cx/g,'<circle stroke="#dfe3cf" stroke-width=".4" cx')+sprig(44,22,14,'#a9c391','#9db886')+bloom(42,48,2.1,'#ffffff','#f0c64f').replace(/<circle cx/g,'<circle stroke="#dfe3cf" stroke-width=".4" cx')+sprig(16,52,-12,'#b6cf9e','#9db886'))},
+ {id:'polka',n:'Polka',bg:'#fdf9f1',ac:'#eccb75',ln:'#ecd086',sp:'#fbefc9',tile:T(dot(10,10,2.6,'#dccbf2')+dot(40,10,2.6,'#f7dc8f')+dot(25,25,2.6,'#f7c4d4')+dot(55,25,2.6,'#d3e3bf')+dot(10,40,2.6,'#f7dc8f')+dot(40,40,2.6,'#dccbf2')+dot(25,55,2.6,'#d3e3bf')+dot(55,55,2.6,'#f7c4d4'))},
+ {id:'tulips',n:'Tulips',bg:'#fdf7f5',ac:'#ee9fb5',ln:'#efb0c2',sp:'#fbe0e8',tile:T(tulipT(15,16,'#f4a9bf')+heart(45,14,1.1,'#f3a6bb')+tulipT(44,44,'#c9b2ea')+heart(16,48,1.2,'#f3a6bb')+dot(30,31,.8,'#f6bfce'))},
+ {id:'wild',n:'Wildflower',bg:'#fbf9f2',ac:'#b8a0dc',ln:'#c5b2e4',sp:'#ebe2f7',tile:T(mimosa(14,20,-6)+sprig(44,22,10,'#b99de3')+sprig(16,52,-10,'#a98bd8')+mimosa(45,52,8)+dot(30,36,.8,'#cfe0bc'))}
+];
+const backStyle=b=>`--ac:${b.ac};--ln:${b.ln};--sp:${b.sp};--tile:${b.tile?svgUrl(b.tile):"none"};background:${b.bg}`;
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const fmtDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!m)return '';return `${+m[3]} ${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+m[2]-1]||''}<br>${m[1]}`};
-const BLANK={title:'',tc:'ink',pat:'hearts',to:'',from:'',msg:'',stamp:'swallow',flower:'daisy',date:''};
+const BLANK={title:'',tc:'ink',pat:'hearts',to:'',from:'',msg:'',stamp:'swallow',flower:'daisy',date:'',back:'plain'};
 
 function card(d,flipped){
   const p=byId(PATS,d.pat),tc=byId(TCS,d.tc);
   return `<div class="pc${flipped?' flip':''}" tabindex="0" role="button" aria-label="Postcard, press to flip"><div class="inner">
   <div class="face front"><div class="art" style="background:${p.bg} ${svgUrl(p.svg)};background-size:${p.size}"><p class="ttl" style="color:${tc.c};text-shadow:0 0 .8cqw ${p.bg},0 0 1.6cqw ${p.bg},0 0 2.4cqw ${p.bg}">${esc(d.title)}</p></div></div>
-  <div class="face back"><div class="lft"><div class="ps"><b>POST CARD</b></div>${art(byId(FLOWERS,d.flower))}</div>
+  <div class="face back" style="${backStyle(byId(BACKS,d.back))}"><div class="lft"><div class="ps"><b>POST CARD</b></div>${art(byId(FLOWERS,d.flower))}</div>
   <div class="rgt"><div class="stamp">${byId(STAMPS,d.stamp).svg}</div><div class="pm">${fmtDate(d.date||today())}</div>
   <p class="dear hand">${d.to?'Dear '+esc(d.to)+',':'&nbsp;'}</p><p class="msg hand">${esc(d.msg)}</p><p class="sig hand">${d.from?'love, '+esc(d.from):'&nbsp;'}</p></div></div>
   </div></div>`;
@@ -225,7 +244,7 @@ const B32='abcdefghijklmnopqrstuvwxyz234567';
 const b32e=u=>{let o='',v=0,b=0;for(const x of u){v=(v<<8)|x;b+=8;while(b>=5){o+=B32[(v>>>(b-5))&31];b-=5}}if(b)o+=B32[(v<<(5-b))&31];return o};
 const b32d=s=>{const o=[];let v=0,b=0;for(const c of s){const i=B32.indexOf(c);if(i<0)throw 0;v=(v<<5)|i;b+=5;if(b>=8){o.push((v>>>(b-8))&255);b-=8}}return new Uint8Array(o)};
 const pipe=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
-const KEYS=['title','tc','pat','to','from','msg','stamp','flower','date'];
+const KEYS=['title','tc','pat','to','from','msg','stamp','flower','date','back'];
 async function encode(d){
   const raw=new TextEncoder().encode(KEYS.map(k=>String(d[k]||'').replace(/\x1f/g,' ')).join('\x1f'));
   let body=raw,flag=0;
@@ -238,7 +257,7 @@ async function decode(code){
   const parts=new TextDecoder().decode(body).split('\x1f'),d={...BLANK};
   KEYS.forEach((k,i)=>d[k]=parts[i]||'');
   d.title=d.title.slice(0,25);d.to=d.to.slice(0,25);d.from=d.from.slice(0,25);d.msg=d.msg.slice(0,150);
-  d.tc=byId(TCS,d.tc).id;d.pat=byId(PATS,d.pat).id;d.stamp=byId(STAMPS,d.stamp).id;d.flower=byId(FLOWERS,d.flower).id;
+  d.tc=byId(TCS,d.tc).id;d.pat=byId(PATS,d.pat).id;d.stamp=byId(STAMPS,d.stamp).id;d.flower=byId(FLOWERS,d.flower).id;d.back=byId(BACKS,d.back).id;
   return d;
 }
 
@@ -260,6 +279,7 @@ const swatches=(el,list,key,inner)=>{el.innerHTML=list.map(x=>`<button type="but
 swatches($('#tcs'),TCS,'tc',x=>`<i style="background:${x.c}"></i>`);
 swatches($('#pats'),PATS,'pat',x=>`<span class="chip" style="background:${x.bg} ${svgUrl(x.svg)};background-size:22px"></span>`);
 swatches($('#stamps'),STAMPS,'stamp',x=>`<span class="ic">${x.svg}</span>`);
+swatches($('#backs'),BACKS,'back',x=>`<span class="chip" style="background:${x.bg}${x.tile?' '+svgUrl(x.tile):''};background-size:22px;box-shadow:inset -6px 0 0 -4px ${x.ac}"></span>`);
 swatches($('#flowers'),FLOWERS,'flower',x=>`<span class="ic" style="width:24px">${art(x)}</span>`);
 function paint(){
   $('#preview').innerHTML=card(d,flipped);
