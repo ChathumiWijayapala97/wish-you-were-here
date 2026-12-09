@@ -231,7 +231,7 @@ function card(d,flipped){
   <div class="face front"><div class="art" style="background:${p.bg} ${svgUrl(p.svg)};background-size:${p.size}"><p class="ttl" style="color:${tc.c};text-shadow:0 0 .8cqw ${p.bg},0 0 1.6cqw ${p.bg},0 0 2.4cqw ${p.bg}">${esc(d.title)}</p></div></div>
   <div class="face back"><div class="lft"><div class="ps"><b>POST CARD</b></div>${art(byId(FLOWERS,d.flower))}</div>
   <div class="rgt"><div class="stamp">${byId(STAMPS,d.stamp).svg}</div><div class="pm">${fmtDate(d.date||today())}</div>
-  <p class="dear hand">${d.to?'Dear '+esc(d.to)+',':'&nbsp;'}</p><p class="msg hand">${esc(d.msg)}</p><p class="sig hand">${d.from?'love, '+esc(d.from):'&nbsp;'}</p></div></div>
+  <p class="dear hand">${d.to?esc(d.to):'&nbsp;'}</p><p class="msg hand">${esc(d.msg)}</p><p class="sig hand">${d.from?esc(d.from):'&nbsp;'}</p></div></div>
   </div></div>`;
 }
 function bindFlip(root){const pc=root.querySelector('.pc');if(!pc)return;const t=()=>pc.classList.toggle('flip');pc.onclick=t;pc.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}};return pc}
